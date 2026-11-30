@@ -108,7 +108,7 @@ frame = 0
 loop = True
 lock = False
 DIAGNOSE_FREEZE = True  # True = log every plate-solve attempt and how long it took, to help diagnose occasional freezes during a slew
-MAX_RATE_DEG_S = 0.2 #float(param["MAX_RATE_DEG_S"])
+MAX_RATE_DEG_S = 0.2
 MIN_SETTLE_S = 0.4  # only used in sync mode -- see --solver-mode background's note
 BACKGROUND_SOLVER_POLL_INTERVAL_S = 0.05  # only used in --solver-mode background
 
