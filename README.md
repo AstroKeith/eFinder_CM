@@ -17,9 +17,9 @@ Requires:
 - Waveshare Nano Base Board (B)
 - CP2303 UART module (Full version only)
 - A custom housing. 3d print files will be available
-- A Camera, the RPi HQ Camera module is recommended, although the Arducam equivalent can work.
+- A Camera, either the RPi HQ module (or the Arducam equivalent), or a IMX335 module.
 - Camera lens, 25mm f1.2 cctv lens
-- A host computer (or Nexus DSC Pro)
+- A host computer (or Nexus DSC Pro) - not required in Live Mode
 
 Full details at [
 ](https://astrokeith.com/equipment/efinder)https://astrokeith.com/equipment/efinder
@@ -28,7 +28,7 @@ The repo includes a pdf describing how to prepare a complete working micro sdCar
 
 ## Compatibility
 
-The eFinder CM is designed to operate alongside a host computer or Nexus DSC Pro
+The eFinder CM is designed to operate alongside a host computer or Nexus DSC Pro, but can be used in Live Mode with just a computer/tablet/phone running SkySafari.
 
 
 ## Operation
