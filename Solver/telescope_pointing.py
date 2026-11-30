@@ -345,12 +345,16 @@ class TelescopePointingEstimator:
         # MountCalibrator has enough spread -- see calibrate() below.
         self._mount_frame: Rotation = body_frame_from_boresight(self.body_boresight)
         self._mount_fitted = False
-        self._mount_calibrator = MountCalibrator(
+        # Kept around (rather than just passed to MountCalibrator and
+        # forgotten) so reset_mount_calibration() can rebuild an identical
+        # MountCalibrator later without the caller having to repeat these.
+        self._mount_calibrator_kwargs = dict(
             min_pair_deg=mount_calibration_min_pair_deg,
             min_axis_spread_deg=mount_calibration_min_axis_spread_deg,
             history_len=mount_calibration_history_len,
             min_new_sample_deg=mount_calibration_min_new_sample_deg,
         )
+        self._mount_calibrator = MountCalibrator(**self._mount_calibrator_kwargs)
 
         self._imu_history: Deque[IMUSample] = deque(maxlen=history_len)
 
@@ -440,6 +444,45 @@ class TelescopePointingEstimator:
         see `MountCalibrationStatus.describe()`. Useful for telling the
         user what's still needed while `estimate()` is returning None."""
         return self._mount_calibrator.status()
+
+    def reset_mount_calibration(self) -> None:
+        """Discard the current world-frame offset and mount-calibration fit
+        -- including all of its stored solve-pair history -- and start
+        over from scratch, as if this estimator had just been constructed.
+
+        Call this right after anything changes the relationship between
+        what the plate-solver reports and where the telescope boresight
+        actually points -- the most common case is running a boresight/
+        pixel-offset alignment routine. That kind of routine typically
+        shifts the plate-solver's reported RA/Dec by up to a few degrees
+        relative to what it was reporting a moment earlier, for the SAME
+        physical pointing. Mount calibration assumes a *fixed* chip-to-
+        boresight relationship, so solve/IMU pairs recorded before that
+        shift are now inconsistent with ones recorded after it -- mixing
+        them corrupts the fit (or at best slows it down), which is why
+        this clears the stored history rather than just re-deriving a new
+        offset on top of the old one.
+
+        Leaves `site`, `body_boresight`, and every other constructor
+        setting untouched -- only the offset and mount-calibration state
+        (and its history) are cleared. Also leaves the raw IMU angular-
+        rate history alone, since that reflects recent physical motion,
+        not the solver/boresight relationship, and is unaffected by a
+        realignment.
+
+        Equivalent to building a fresh `TelescopePointingEstimator` with
+        the same constructor arguments, but keeps the same object (and its
+        IMU rate history) -- safer than constructing a new one by hand,
+        since there's no risk of forgetting to repeat an argument you had
+        customised, and no need to update every place that holds a
+        reference to the old estimator.
+        """
+        self._offset = None
+        self._offset_computed_at = None
+        self._has_position_angle = False
+        self._mount_frame = body_frame_from_boresight(self.body_boresight)
+        self._mount_fitted = False
+        self._mount_calibrator = MountCalibrator(**self._mount_calibrator_kwargs)
 
     # -- estimation ---------------------------------------------------------
 

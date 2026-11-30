@@ -51,7 +51,7 @@ buzzer = pigpio.pi()
 from pathlib import Path
 home_path = str(Path.home())
 
-version = "3.9"
+version = "3.10"
 
 print ('eFinder Live','Version '+ version)
 print ('Loading program')
@@ -347,18 +347,7 @@ def measure_offset():
         offset_flag = False
         beep(-1)
         return ("fail")
-    tempExp = param['Exposure']
-    '''
-    while float(peak) > 255:
-        tempExp = tempExp * 0.75
-        camera.set(tempExp, param["Gain"])
-        solveImage(capture())
-    '''
-    if solve == False:
-        print ("solve failed")
-        offset_flag = False
-        beep(-1)
-        return ("fail")
+
     scope_x = firstStar[1]
     scope_y = firstStar[0]
     offset = firstStar
@@ -384,6 +373,8 @@ def measure_offset():
                         secondname = " ("+row[2].strip()+")"
                     break       
     print (name + ', HIP ' + hipId)
+    beep(0.1)
+    offset_flag = False
     # d_x/d_y just changed, which shifts the plate-solver's reported RA/Dec
     # for the SAME physical pointing -- any solve/IMU pairs the mount
     # calibration fit was built from before this point are now stale and
@@ -391,8 +382,6 @@ def measure_offset():
     # after it. Clear it and let it recalibrate cleanly on the new offset.
     estimator.reset_mount_calibration()
     print("mount calibration reset after boresight alignment -- recalibrating")
-    offset_flag = False
-    beep(0.1)
     return(name+secondname+',HIP'+hipId+','+offset_str)
 
 def go_solve():
