@@ -18,7 +18,7 @@ class Camera():
         self.picam2.configure(self.camera_config)
 
     def set(self,exposure_time, gain):
-        exp = int(exposure_time * 1000000)
+        exp = int(float(exposure_time) * 1000000)
         gn = int(float(gain))
         self.picam2.stop()
         self.picam2.set_controls({

@@ -22,7 +22,7 @@ led.hardware_PWM(18,1,500000)
 os.system("sudo chmod a+rwx -R /var/www/html/")
 global radec
 fault = ""
-version = "2.2"
+version = "2.3"
 
 if len(sys.argv) > 1:
     print ('Killing running version')
@@ -166,14 +166,14 @@ def measure_offset():
     offset_flag = True
     print ("started capture")
     solveImage(capture())
-    if solve == False:
-        print ("solve failed")
-        return ("fail")
-    tempExp = param['Exposure']
-    while float(peak) > 255:
-        tempExp = tempExp * 0.75
-        camera.set(tempExp, param["Gain"])
-        solveImage(capture())
+    if float(peak) > 254:
+        print ("Peak too high, reducing exposure")
+        tempExp = float(param['Exposure'])
+        while float(peak) > 254:
+            solveImage(capture())
+            tempExp = tempExp * 0.75
+            camera.set(tempExp, param["Gain"])
+        camera.set(param['Exposure'], param["Gain"])
     if solve == False:
         print ("solve failed")
         return ("fail")
@@ -193,7 +193,7 @@ def measure_offset():
             for row in reader:
                 nam = row[0].strip()
                 hip = row[1]
-                print(str(row[1]),hipId)
+                #print(str(row[1]),hipId)
                 if str(row[1]) == hipId:
                     hipId = hip
                     name = nam
