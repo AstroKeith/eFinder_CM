@@ -223,7 +223,7 @@ def serveWifi(): # serve WiFi port
             except Exception as error:
                 print (error)
                 print ('re-starting Device wifi server')
-                with open("fred.txt", "a") as h:
+                with open("/var/www/html/eFinderLiveLog.txt", "a") as h:
                     h.write(str(error)+'\n')
                 s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
                 s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
